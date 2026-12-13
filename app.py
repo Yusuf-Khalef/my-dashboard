@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, redirect, session
 from dotenv import load_dotenv
-from github_api import get_github_data, get_github_repos, get_language_stats
+from github_api import get_github_data, get_github_repos, get_language_stats, get_github_username, exchange_code
 from weather_api import get_weather
 import secrets
 from urllib.parse import urlencode
@@ -12,36 +12,6 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
-def exchange_code(code):
-    response = requests.post(
-        "https://github.com/login/oauth/access_token",
-        headers={"Accept": "application/json"},
-        data={
-            "client_id": os.getenv("GITHUB_CLIENT_ID"),
-            "client_secret": os.getenv("GITHUB_CLIENT_SECRET"),
-            "code": code,
-            "redirect_uri": os.getenv("GITHUB_REDIRECT_URI"),
-        },
-        timeout=5,
-    )
-
-    if response.status_code == 200:
-        data = response.json()
-        return data.get("access_token")
-    return None
-
-def get_github_username(token):
-    response = requests.get(
-        "https://api.github.com/user",
-        headers={"Authorization": f"Bearer {token}"},
-        timeout=5,
-    )
-
-    if response.status_code == 200:
-        user_data = response.json()
-        return user_data.get("login")
-
-    return None
 
 #ROUTES
 @app.route('/')
@@ -49,7 +19,7 @@ def home():
     token = session.get("access_token")
     if not token:
         return render_template('landing.html')
-    username = get_github_username(token)
+    username = session.get("username")
     if not username:
         session.clear()
         return render_template('landing.html')
@@ -84,13 +54,14 @@ def callback():
         return "Authentication was denied."
     returned_state = request.args.get("state")
     saved_state = session.pop("oauth_state", None)
-    if returned_state != saved_state:
+    if not saved_state or returned_state != saved_state:
         return "State mismatch.", 400
     
     code = request.args.get("code")
     token = exchange_code(code)
     if token:
         session["access_token"] = token
+        session["username"] = get_github_username(token)
         return redirect("/")
     return "Failed to obtain access token.", 400
     
