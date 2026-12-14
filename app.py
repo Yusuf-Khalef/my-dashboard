@@ -12,24 +12,40 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
+DEMO_USERNAME = "Yusuf-Khalef"
 
-#ROUTES
-@app.route('/')
-def home():
-    token = session.get("access_token")
-    if not token:
-        return render_template('landing.html')
-    username = session.get("username")
-    if not username:
-        session.clear()
-        return render_template('landing.html')
-    
+def build_dashboard(username, demo=False):
     github = get_github_data(username)
     repos = get_github_repos(username)
     count = get_language_stats(repos)
     city = request.args.get('city', 'brampton')
-    weather = get_weather(city)  
-    return render_template('index.html', github=github, repos=repos, count=count, weather=weather)
+    weather = get_weather(city)
+    return render_template(
+        'index.html',
+        github=github,
+        repos=repos,
+        count=count,
+        weather=weather,
+        demo=demo,
+    )
+
+#ROUTES
+@app.route('/')
+def home(): 
+    token = session.get("access_token")
+    if not token:
+        return render_template('landing.html')
+
+    username = get_github_username(token)
+    if not username:
+        session.clear()
+        return render_template('landing.html')
+
+    return build_dashboard(username)
+
+@app.route('/demo') 
+def demo():
+    return build_dashboard(DEMO_USERNAME, demo=True)
 
 @app.route('/about')
 def about():
@@ -61,7 +77,6 @@ def callback():
     token = exchange_code(code)
     if token:
         session["access_token"] = token
-        session["username"] = get_github_username(token)
         return redirect("/")
     return "Failed to obtain access token.", 400
     

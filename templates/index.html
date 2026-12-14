@@ -17,8 +17,18 @@
         "
       >
         <h1>My Dashboard</h1>
+        {% if demo %}
+        <a href="/login">Log in with GitHub</a>
+        {% else %}
         <a href="/logout">Log out</a>
+        {% endif %}
       </div>
+
+      {% if demo %}
+      <p>
+        You're viewing a demo. Log in with GitHub to see your own dashboard.
+      </p>
+      {% endif %}
       <div class="grid">
         <!-- GitHub panel -->
         <article>

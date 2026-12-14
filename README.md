@@ -2,7 +2,7 @@
 
 A personal dashboard built with Flask. Log in with GitHub to see your profile, repositories, and a chart of your most-used programming languages, plus the current weather for any city.
 
-**Live demo:** [your-service-name.onrender.com](https://your-service-name.onrender.com)
+**Live demo:** [https://yusuf-dashboard.onrender.com](https://your-service-name.onrender.com)
 _(Hosted on a free plan, so the first load may take about a minute while the server wakes up.)_
 
 ![Dashboard screenshot](screenshot.png)
