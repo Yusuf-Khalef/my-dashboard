@@ -69,15 +69,17 @@ def get_language_stats(repos):
 
 
 def get_github_username(token):
-    response = requests.get(
-        "https://api.github.com/user",
-        headers={"Authorization": f"Bearer {token}"},
-        timeout=5,
-    )
+    try:
+        response = requests.get(
+            "https://api.github.com/user",
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=5,
+        )
+    except requests.exceptions.RequestException:
+        return None
 
     if response.status_code == 200:
-        user_data = response.json()
-        return user_data.get("login")
+        return response.json().get("login")
     return None
 
 
